@@ -42,10 +42,10 @@ const slateDate = (slate: RulesUpdate) => new Date(getSlateEffectiveDate(slate.r
 
 function SlateLabel({ slate }: { slate: RulesUpdate }) {
   return (
-    <>
-      {slate.name} ({isPreReleaseSlate(slate.release_date) && <em>Pre </em>}
-      {format(new Date(slate.release_date), "dd.MM.yyyy")})
-    </>
+  <span>
+  {slate.name} ({isPreReleaseSlate(slate.release_date) && <em>Pre </em>}
+  {format(new Date(slate.release_date), "dd.MM.yyyy")})
+  </span>
   )
 }
 
