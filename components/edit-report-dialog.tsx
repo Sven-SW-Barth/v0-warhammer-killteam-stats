@@ -13,6 +13,7 @@ import { toast } from "sonner"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { PlayerSearchCombobox } from "@/components/player-search-combobox"
 import { createClient } from "@/lib/supabase/client"
+import { isCustomKillzone, sortKillzones } from "@/lib/killzones"
 
 type Game = {
   id: string
@@ -238,8 +239,12 @@ export function EditReportDialog({
                       <SelectValue placeholder="Select killzone" />
                     </SelectTrigger>
                     <SelectContent>
-                      {killzones.map((killzone) => (
-                        <SelectItem key={killzone.id} value={killzone.id.toString()}>
+                      {sortKillzones(killzones).map((killzone) => (
+                        <SelectItem
+                          key={killzone.id}
+                          value={killzone.id.toString()}
+                          className={isCustomKillzone(killzone.name) ? "italic" : undefined}
+                        >
                           {killzone.name}
                         </SelectItem>
                       ))}

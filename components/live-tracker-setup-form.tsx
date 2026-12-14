@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { ApprovedOpsSelect } from "@/components/approved-ops-select"
 import { DEFAULT_APPROVED_OPS, getApprovedOpsSeason, isOpInSeason, type ApprovedOpsId } from "@/lib/seasons"
+import { isCustomKillzone, sortKillzones } from "@/lib/killzones"
 
 type Killzone = {
   id: number
@@ -319,8 +320,12 @@ export function LiveTrackerSetupForm({ onConfirm, killzones, critops: allCritops
               <SelectValue placeholder="Select killzone" />
             </SelectTrigger>
             <SelectContent>
-              {killzones.map((killzone) => (
-                <SelectItem key={killzone.id} value={killzone.id.toString()}>
+              {sortKillzones(killzones).map((killzone) => (
+                <SelectItem
+                  key={killzone.id}
+                  value={killzone.id.toString()}
+                  className={isCustomKillzone(killzone.name) ? "italic" : undefined}
+                >
                   {killzone.name}
                 </SelectItem>
               ))}

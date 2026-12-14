@@ -16,6 +16,7 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 import { ApprovedOpsSelect } from "@/components/approved-ops-select"
 import { DEFAULT_APPROVED_OPS, getApprovedOpsSeason, isOpInSeason, type ApprovedOpsId } from "@/lib/seasons"
+import { isCustomKillzone, sortKillzones } from "@/lib/killzones"
 
 type ReferenceData = {
   countries: Array<{ id: number; name: string }>
@@ -476,8 +477,12 @@ export function GameEntryForm({
                       <SelectValue placeholder="Select killzone" />
                     </SelectTrigger>
                     <SelectContent>
-                      {killzones.map((killzone) => (
-                        <SelectItem key={killzone.id} value={killzone.id.toString()}>
+                      {sortKillzones(killzones).map((killzone) => (
+                        <SelectItem
+                          key={killzone.id}
+                          value={killzone.id.toString()}
+                          className={isCustomKillzone(killzone.name) ? "italic" : undefined}
+                        >
                           {killzone.name}
                         </SelectItem>
                       ))}

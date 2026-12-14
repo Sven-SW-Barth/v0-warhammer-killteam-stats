@@ -13,6 +13,7 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { CalendarIcon, Filter, X } from "lucide-react"
 import { format } from "date-fns"
 import { SeasonSelect } from "@/components/season-select"
+import { isCustomKillzone, sortKillzones } from "@/lib/killzones"
 import {
   DEFAULT_SEASON,
   getSlateEffectiveDate,
@@ -374,8 +375,12 @@ export function StatsFilters({ killzones = [], countries = [], rulesUpdates = []
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Killzones</SelectItem>
-                {killzones.map((killzone) => (
-                  <SelectItem key={killzone.id} value={String(killzone.id)}>
+                {sortKillzones(killzones).map((killzone) => (
+                  <SelectItem
+                    key={killzone.id}
+                    value={String(killzone.id)}
+                    className={isCustomKillzone(killzone.name) ? "italic" : undefined}
+                  >
                     {killzone.name}
                   </SelectItem>
                 ))}
