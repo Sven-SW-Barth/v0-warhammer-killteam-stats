@@ -8,6 +8,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { PlayerSearchCombobox } from "@/components/player-search-combobox"
 import { Input } from "@/components/ui/input"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { ApprovedOpsSelect } from "@/components/approved-ops-select"
+import { DEFAULT_APPROVED_OPS, getApprovedOpsSeason, isOpInSeason, type ApprovedOpsId } from "@/lib/seasons"
 
 type Killzone = {
   id: number
@@ -17,6 +19,7 @@ type Killzone = {
 type CritOp = {
   id: number
   name: string
+  seasons?: string[] | null
 }
 
 type Killteam = {
@@ -47,13 +50,16 @@ export type GameSetup = {
   killzoneId: string
   mapLayout: string
   critOpId: string
+  approvedOps: ApprovedOpsId
   countryId: string
   useChessClock: boolean
   clockMode: "up" | "down"
   clockTimeMinutes: number
 }
 
-export function LiveTrackerSetupForm({ onConfirm, killzones, critops, killteams, countries }: Props) {
+export function LiveTrackerSetupForm({ onConfirm, killzones, critops: allCritops, killteams, countries }: Props) {
+  const [approvedOps, setApprovedOps] = useState<ApprovedOpsId>(DEFAULT_APPROVED_OPS)
+  const critops = allCritops.filter((op) => isOpInSeason(op, getApprovedOpsSeason(approvedOps)))
   const [player1Value, setPlayer1Value] = useState<string>("")
   const [player2Value, setPlayer2Value] = useState<string>("")
   const [player1Id, setPlayer1Id] = useState<number | null>(null)
@@ -195,6 +201,7 @@ export function LiveTrackerSetupForm({ onConfirm, killzones, critops, killteams,
       killzoneId,
       mapLayout,
       critOpId,
+      approvedOps,
       countryId,
       useChessClock,
       clockMode,
@@ -340,6 +347,14 @@ export function LiveTrackerSetupForm({ onConfirm, killzones, critops, killteams,
             </SelectContent>
           </Select>
         </div>
+
+        <ApprovedOpsSelect
+          value={approvedOps}
+          onValueChange={(value) => {
+            setApprovedOps(value)
+            setCritOpId("")
+          }}
+        />
 
         {/* CritOp */}
         <div className="space-y-2">

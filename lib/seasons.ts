@@ -48,6 +48,19 @@ export function getCurrentSeason(): SeasonId {
   return getSeasonForDate(new Date())
 }
 
+export type ApprovedOpsId = "AO26" | "AO25"
+
+export const APPROVED_OPS: Array<{ id: ApprovedOpsId; label: string; season: SeasonId }> = [
+  { id: "AO26", label: "AO26 (Armageddon)", season: "Armageddon" },
+  { id: "AO25", label: "AO25 (Tombworld)", season: "Tombworld" },
+]
+
+export const DEFAULT_APPROVED_OPS: ApprovedOpsId = "AO26"
+
+export function getApprovedOpsSeason(id: ApprovedOpsId): SeasonId {
+  return APPROVED_OPS.find((ao) => ao.id === id)?.season ?? DEFAULT_SEASON
+}
+
 /** Whether an op (critop / tacop) row with a `seasons` array is part of the given season. */
 export function isOpInSeason(op: { seasons?: string[] | null }, season: SeasonId): boolean {
   return !op.seasons || op.seasons.length === 0 || op.seasons.includes(season)

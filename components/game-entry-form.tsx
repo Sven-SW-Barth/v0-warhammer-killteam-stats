@@ -14,12 +14,14 @@ import { CheckCircle2, Info, Trophy } from "lucide-react"
 import { Textarea } from "@/components/ui/textarea"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
+import { ApprovedOpsSelect } from "@/components/approved-ops-select"
+import { DEFAULT_APPROVED_OPS, getApprovedOpsSeason, isOpInSeason, type ApprovedOpsId } from "@/lib/seasons"
 
 type ReferenceData = {
   countries: Array<{ id: number; name: string }>
   killzones: Array<{ id: number; name: string }>
-  critops: Array<{ id: number; name: string }>
-  tacops: Array<{ id: number; name: string; archetype: string }>
+  critops: Array<{ id: number; name: string; seasons?: string[] | null }>
+  tacops: Array<{ id: number; name: string; archetype: string; seasons?: string[] | null }>
   killteams: Array<{ id: number; name: string }>
 }
 
@@ -32,8 +34,24 @@ type GameEntryFormProps = {
   critops: ReferenceData["critops"]
 }
 
-export function GameEntryForm({ players, countries, killteams, killzones, tacops, critops }: GameEntryFormProps) {
+export function GameEntryForm({
+  players,
+  countries,
+  killteams,
+  killzones,
+  tacops: allTacops,
+  critops: allCritops,
+}: GameEntryFormProps) {
   const router = useRouter()
+  const [approvedOps, setApprovedOps] = useState<ApprovedOpsId>(DEFAULT_APPROVED_OPS)
+  const approvedSeason = getApprovedOpsSeason(approvedOps)
+  const critops = allCritops.filter((op) => isOpInSeason(op, approvedSeason))
+  const tacops = allTacops.filter((op) => isOpInSeason(op, approvedSeason))
+
+  const handleApprovedOpsChange = (value: ApprovedOpsId) => {
+    setApprovedOps(value)
+    setFormFields((prev) => ({ ...prev, critop: false, player1_tacop: false, player2_tacop: false }))
+  }
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState(false)
@@ -395,6 +413,9 @@ export function GameEntryForm({ players, countries, killteams, killzones, tacops
             <div className="space-y-4 rounded-lg border border-border bg-muted/50 p-4">
               <h3 className="text-lg font-semibold text-foreground">Game Details</h3>
               <div className="grid gap-4 md:grid-cols-2">
+                <ApprovedOpsSelect value={approvedOps} onValueChange={handleApprovedOpsChange} />
+                <div className="hidden md:block" aria-hidden="true" />
+
                 <div className="space-y-2">
                   <Label htmlFor="country">Country</Label>
                   <Select
@@ -422,6 +443,7 @@ export function GameEntryForm({ players, countries, killteams, killzones, tacops
                 <div className="space-y-2">
                   <Label htmlFor="critop">Critical Operation</Label>
                   <Select
+                    key={`critop-${approvedOps}`}
                     name="critop"
                     required
                     onValueChange={(value) => {
@@ -598,6 +620,7 @@ export function GameEntryForm({ players, countries, killteams, killzones, tacops
                   <div className="space-y-2">
                     <Label htmlFor="player1_tacop">Selected TacOp</Label>
                     <Select
+                      key={`p1-tacop-${approvedOps}`}
                       name="player1_tacop"
                       required
                       onValueChange={(value) => setFormFields((prev) => ({ ...prev, player1_tacop: !!value }))}
@@ -811,6 +834,7 @@ export function GameEntryForm({ players, countries, killteams, killzones, tacops
                   <div className="space-y-2">
                     <Label htmlFor="player2_tacop">Selected TacOp</Label>
                     <Select
+                      key={`p2-tacop-${approvedOps}`}
                       name="player2_tacop"
                       required
                       onValueChange={(value) => setFormFields((prev) => ({ ...prev, player2_tacop: !!value }))}
