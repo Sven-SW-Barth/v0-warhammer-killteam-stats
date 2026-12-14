@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server"
 import { NextResponse } from "next/server"
+import { getSeason, parseSeasonFilter } from "@/lib/seasons"
 
 export async function GET(request: Request) {
   try {
@@ -11,12 +12,21 @@ export async function GET(request: Request) {
     const player = searchParams.get("player")
     const killteam = searchParams.get("killteam")
     const opponent = searchParams.get("opponent")
+    const seasonFilter = parseSeasonFilter(searchParams.get("season"))
+    const season = seasonFilter === "all" ? null : getSeason(seasonFilter)
     const limit = 20
 
     const supabase = await createClient()
 
     const buildBaseQuery = (selectClause: string) => {
       let query = supabase.from("games").select(selectClause, { count: "exact" })
+
+      if (season?.start) {
+        query = query.gte("created_at", season.start)
+      }
+      if (season?.end) {
+        query = query.lt("created_at", season.end)
+      }
 
       // Apply date filters
       if (startDate) {

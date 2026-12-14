@@ -4,11 +4,13 @@ import { useState, useEffect } from "react"
 import { LiveTrackerForm } from "@/components/live-tracker-form"
 import { LiveTrackerSetupForm, type GameSetup as SetupData } from "@/components/live-tracker-setup-form"
 import { createClient } from "@/lib/supabase/client"
+import { getApprovedOpsSeason, isOpInSeason, type ApprovedOpsId } from "@/lib/seasons"
 
 type TacOp = {
   id: number
   name: string
   archetype: string
+  seasons?: string[] | null
 }
 
 type Killzone = {
@@ -19,6 +21,7 @@ type Killzone = {
 type CritOp = {
   id: number
   name: string
+  seasons?: string[] | null
 }
 
 type Killteam = {
@@ -52,6 +55,7 @@ type GameSetup = {
   mapLayout: string
   critOpId: string
   critOpName: string
+  approvedOps: ApprovedOpsId
   countryId: string
   useChessClock: boolean
   clockMode: "up" | "down"
@@ -120,6 +124,7 @@ export default function LiveTrackerPage() {
       mapLayout: setup.mapLayout || "",
       critOpId: setup.critOpId,
       critOpName,
+      approvedOps: setup.approvedOps,
       countryId: setup.countryId, // Use actual countryId from setup instead of hardcoded "1"
       useChessClock: setup.useChessClock,
       clockMode: setup.clockMode,
@@ -168,7 +173,7 @@ export default function LiveTrackerPage() {
         <div className="mx-auto max-w-4xl">
           <LiveTrackerForm
             data={{
-              tacops: tacops,
+              tacops: tacops.filter((op) => isOpInSeason(op, getApprovedOpsSeason(gameSetup.approvedOps))),
               primaryOps: primaryOps,
             }}
             gameSetup={gameSetup}

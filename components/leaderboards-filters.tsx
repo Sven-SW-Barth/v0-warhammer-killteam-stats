@@ -7,6 +7,8 @@ import { Label } from "@/components/ui/label"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Search } from "lucide-react"
+import { SeasonSelect } from "@/components/season-select"
+import { parseSeasonFilter, type SeasonFilter } from "@/lib/seasons"
 
 type Country = {
   id: string
@@ -20,13 +22,15 @@ export function LeaderboardsFilters({ countries }: { countries: Country[] }) {
 
   const countryId = searchParams.get("country") || "all"
   const searchQuery = searchParams.get("search") || ""
+  const seasonParam = searchParams.get("season")
+  const season: SeasonFilter = seasonParam ? parseSeasonFilter(seasonParam) : "all"
 
   const [localSearch, setLocalSearch] = useState(searchQuery)
 
   const updateFilters = (key: string, value: string) => {
     const params = new URLSearchParams(searchParams.toString())
-    if (value === "all" && key === "country") {
-      params.delete("country")
+    if (value === "all" && (key === "country" || key === "season")) {
+      params.delete(key)
     } else if (value === "" && key === "search") {
       params.delete("search")
     } else {
@@ -43,7 +47,7 @@ export function LeaderboardsFilters({ countries }: { countries: Country[] }) {
   return (
     <Card className="mb-6">
       <CardContent className="pt-6">
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid gap-4 md:grid-cols-3">
           {/* Player Search */}
           <div className="space-y-2">
             <Label htmlFor="player-search">Search Player</Label>
@@ -76,6 +80,16 @@ export function LeaderboardsFilters({ countries }: { countries: Country[] }) {
                 ))}
               </SelectContent>
             </Select>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="leaderboard-season">Season</Label>
+            <SeasonSelect
+              id="leaderboard-season"
+              value={season}
+              onValueChange={(value) => updateFilters("season", value)}
+              className="w-full"
+            />
           </div>
         </div>
       </CardContent>

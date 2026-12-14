@@ -6,6 +6,7 @@ import { MatchlogItem } from "@/components/matchlog-item"
 import { Button } from "@/components/ui/button"
 import { Loader2 } from "lucide-react"
 import { MatchlogSkeleton } from "@/components/skeletons/matchlog-skeleton"
+import { parseSeasonFilter } from "@/lib/seasons"
 
 type Game = any // Use the proper Game type from your schema
 
@@ -26,11 +27,12 @@ export function MatchlogContent() {
   const player = searchParams.get("player")
   const killteam = searchParams.get("killteam")
   const opponent = searchParams.get("opponent")
+  const season = parseSeasonFilter(searchParams.get("season"))
 
   // Fetch initial games when filters change
   useEffect(() => {
     fetchInitialGames()
-  }, [startDate, endDate, country, player, killteam, opponent])
+  }, [startDate, endDate, country, player, killteam, opponent, season])
 
   const fetchInitialGames = async () => {
     setLoading(true)
@@ -46,6 +48,7 @@ export function MatchlogContent() {
       if (player) params.append("player", player)
       if (killteam) params.append("killteam", killteam)
       if (opponent) params.append("opponent", opponent)
+      params.append("season", season)
 
       const response = await fetch(`/api/matchlog?${params.toString()}`)
       const data = await response.json()
@@ -85,6 +88,7 @@ export function MatchlogContent() {
       if (player) params.append("player", player)
       if (killteam) params.append("killteam", killteam)
       if (opponent) params.append("opponent", opponent)
+      params.append("season", season)
 
       const response = await fetch(`/api/matchlog?${params.toString()}`)
       const data = await response.json()

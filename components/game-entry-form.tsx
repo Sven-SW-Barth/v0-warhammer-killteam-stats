@@ -5,7 +5,16 @@ import { useState, useEffect } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectSeparator,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import { Button } from "@/components/ui/button"
 import { submitGame } from "@/app/actions"
 import { useRouter } from "next/navigation"
@@ -14,12 +23,15 @@ import { CheckCircle2, Info, Trophy } from "lucide-react"
 import { Textarea } from "@/components/ui/textarea"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
+import { ApprovedOpsSelect } from "@/components/approved-ops-select"
+import { DEFAULT_APPROVED_OPS, getApprovedOpsSeason, isOpInSeason, type ApprovedOpsId } from "@/lib/seasons"
+import { getPacksForKillzone, groupKillzones, isCustomKillzone, type LayoutPack } from "@/lib/killzones"
 
 type ReferenceData = {
   countries: Array<{ id: number; name: string }>
-  killzones: Array<{ id: number; name: string }>
-  critops: Array<{ id: number; name: string }>
-  tacops: Array<{ id: number; name: string; archetype: string }>
+  killzones: Array<{ id: number; name: string; category?: string | null; sort_order?: number | null }>
+  critops: Array<{ id: number; name: string; seasons?: string[] | null }>
+  tacops: Array<{ id: number; name: string; archetype: string; seasons?: string[] | null }>
   killteams: Array<{ id: number; name: string }>
 }
 
@@ -30,10 +42,37 @@ type GameEntryFormProps = {
   killzones: ReferenceData["killzones"]
   tacops: ReferenceData["tacops"]
   critops: ReferenceData["critops"]
+  layoutPacks: LayoutPack[]
 }
 
-export function GameEntryForm({ players, countries, killteams, killzones, tacops, critops }: GameEntryFormProps) {
+export function GameEntryForm({
+  players,
+  countries,
+  killteams,
+  killzones,
+  tacops: allTacops,
+  critops: allCritops,
+  layoutPacks,
+}: GameEntryFormProps) {
+  const [killzoneId, setKillzoneId] = useState<string>("")
+  const [layoutPackId, setLayoutPackId] = useState<string>("")
+  const killzonePacks = getPacksForKillzone(layoutPacks, killzoneId)
+
+  const handleKillzoneChange = (value: string) => {
+    setKillzoneId(value)
+    setLayoutPackId(getPacksForKillzone(layoutPacks, value)[0]?.id.toString() ?? "")
+    setFormFields((prev) => ({ ...prev, killzone: !!value }))
+  }
   const router = useRouter()
+  const [approvedOps, setApprovedOps] = useState<ApprovedOpsId>(DEFAULT_APPROVED_OPS)
+  const approvedSeason = getApprovedOpsSeason(approvedOps)
+  const critops = allCritops.filter((op) => isOpInSeason(op, approvedSeason))
+  const tacops = allTacops.filter((op) => isOpInSeason(op, approvedSeason))
+
+  const handleApprovedOpsChange = (value: ApprovedOpsId) => {
+    setApprovedOps(value)
+    setFormFields((prev) => ({ ...prev, critop: false, player1_tacop: false, player2_tacop: false }))
+  }
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState(false)
@@ -138,6 +177,7 @@ export function GameEntryForm({ players, countries, killteams, killzones, tacops
 
     const finalMapLayout = mapLayout === "custom" ? customMapLayout : mapLayout
     formData.set("map_layout", finalMapLayout)
+    formData.set("layout_pack_id", killzonePacks.length > 0 ? layoutPackId : "")
 
     formData.set("player1_primary_op_score", player1PrimaryScore.toString())
     formData.set("player2_primary_op_score", player2PrimaryScore.toString())
@@ -169,6 +209,8 @@ export function GameEntryForm({ players, countries, killteams, killzones, tacops
 
         setMapLayout("")
         setCustomMapLayout("")
+        setKillzoneId("")
+        setLayoutPackId("")
         setUseCustomDate(false)
         setCustomDate("")
         setPlayer1Id("")
@@ -395,6 +437,9 @@ export function GameEntryForm({ players, countries, killteams, killzones, tacops
             <div className="space-y-4 rounded-lg border border-border bg-muted/50 p-4">
               <h3 className="text-lg font-semibold text-foreground">Game Details</h3>
               <div className="grid gap-4 md:grid-cols-2">
+                <ApprovedOpsSelect value={approvedOps} onValueChange={handleApprovedOpsChange} />
+                <div className="hidden md:block" aria-hidden="true" />
+
                 <div className="space-y-2">
                   <Label htmlFor="country">Country</Label>
                   <Select
@@ -422,6 +467,7 @@ export function GameEntryForm({ players, countries, killteams, killzones, tacops
                 <div className="space-y-2">
                   <Label htmlFor="critop">Critical Operation</Label>
                   <Select
+                    key={`critop-${approvedOps}`}
                     name="critop"
                     required
                     onValueChange={(value) => {
@@ -443,21 +489,27 @@ export function GameEntryForm({ players, countries, killteams, killzones, tacops
 
                 <div className="space-y-2">
                   <Label htmlFor="killzone">Killzone</Label>
-                  <Select
-                    name="killzone"
-                    required
-                    onValueChange={(value) => {
-                      setFormFields((prev) => ({ ...prev, killzone: !!value }))
-                    }}
-                  >
-                    <SelectTrigger>
+                  <Select name="killzone" required value={killzoneId} onValueChange={handleKillzoneChange}>
+                    <SelectTrigger id="killzone">
                       <SelectValue placeholder="Select killzone" />
                     </SelectTrigger>
                     <SelectContent>
-                      {killzones.map((killzone) => (
-                        <SelectItem key={killzone.id} value={killzone.id.toString()}>
-                          {killzone.name}
-                        </SelectItem>
+                      {groupKillzones(killzones).map((group, index) => (
+                        <SelectGroup key={group.category}>
+                          {index > 0 && <SelectSeparator />}
+                          <SelectLabel className="text-xs uppercase tracking-wide text-muted-foreground">
+                            {group.label}
+                          </SelectLabel>
+                          {group.killzones.map((killzone) => (
+                            <SelectItem
+                              key={killzone.id}
+                              value={killzone.id.toString()}
+                              className={isCustomKillzone(killzone.name) ? "italic" : undefined}
+                            >
+                              {killzone.name}
+                            </SelectItem>
+                          ))}
+                        </SelectGroup>
                       ))}
                     </SelectContent>
                   </Select>
@@ -467,8 +519,22 @@ export function GameEntryForm({ players, countries, killteams, killzones, tacops
                   <Label htmlFor="map_layout_select">
                     Map Layout <span className="text-muted-foreground text-xs">(Optional)</span>
                   </Label>
+                  {killzonePacks.length > 1 && (
+                    <Select value={layoutPackId} onValueChange={setLayoutPackId}>
+                      <SelectTrigger aria-label="Layout pack">
+                        <SelectValue placeholder="Select layout pack" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {killzonePacks.map((pack) => (
+                          <SelectItem key={pack.id} value={pack.id.toString()}>
+                            {pack.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
                   <Select value={mapLayout} onValueChange={setMapLayout}>
-                    <SelectTrigger>
+                    <SelectTrigger id="map_layout_select">
                       <SelectValue placeholder="Select map layout" />
                     </SelectTrigger>
                     <SelectContent>
@@ -598,6 +664,7 @@ export function GameEntryForm({ players, countries, killteams, killzones, tacops
                   <div className="space-y-2">
                     <Label htmlFor="player1_tacop">Selected TacOp</Label>
                     <Select
+                      key={`p1-tacop-${approvedOps}`}
                       name="player1_tacop"
                       required
                       onValueChange={(value) => setFormFields((prev) => ({ ...prev, player1_tacop: !!value }))}
@@ -811,6 +878,7 @@ export function GameEntryForm({ players, countries, killteams, killzones, tacops
                   <div className="space-y-2">
                     <Label htmlFor="player2_tacop">Selected TacOp</Label>
                     <Select
+                      key={`p2-tacop-${approvedOps}`}
                       name="player2_tacop"
                       required
                       onValueChange={(value) => setFormFields((prev) => ({ ...prev, player2_tacop: !!value }))}

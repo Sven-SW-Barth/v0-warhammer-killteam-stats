@@ -1,6 +1,8 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import { SeasonSelect } from "@/components/season-select"
+import { DEFAULT_SEASON, isInSeason, type SeasonFilter } from "@/lib/seasons"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { format } from "date-fns"
@@ -102,6 +104,7 @@ export function PlayerDetailsModal({ playerId, playerName, open, onOpenChange }:
   const [allEnemyKillteamStats, setAllEnemyKillteamStats] = useState<EnemyKillteamStats[]>([])
   const [selectedKillteam, setSelectedKillteam] = useState<string>("all")
   const [selectedOpponentKillteam, setSelectedOpponentKillteam] = useState<string>("all")
+  const [selectedSeason, setSelectedSeason] = useState<SeasonFilter>(DEFAULT_SEASON)
   const [allGames, setAllGames] = useState<any[]>([])
   const [eloProgression, setEloProgression] = useState<EloDataPoint[]>([])
   const [frequentOpponents, setFrequentOpponents] = useState<FrequentOpponent[]>([])
@@ -122,6 +125,7 @@ export function PlayerDetailsModal({ playerId, playerName, open, onOpenChange }:
       setShowAllKillteams(false)
       setSelectedKillteam("all")
       setSelectedOpponentKillteam("all")
+      setSelectedSeason(DEFAULT_SEASON)
       fetchPlayerDetails()
     }
   }, [open, playerId])
@@ -133,6 +137,7 @@ export function PlayerDetailsModal({ playerId, playerName, open, onOpenChange }:
         selectedKillteam,
         selectedOpponentKillteam,
         selectedOpponentIds,
+        selectedSeason,
       )
       setTacOpStats(stats.tacOpStats)
       setCritOpStats(stats.critOpStats)
@@ -141,15 +146,16 @@ export function PlayerDetailsModal({ playerId, playerName, open, onOpenChange }:
       setEnemyKillteamStats(stats.enemyKillteamStats)
       setFilteredSummary(stats.summary)
     }
-  }, [playerData, selectedKillteam, selectedOpponentKillteam, selectedOpponentIds])
+  }, [playerData, selectedKillteam, selectedOpponentKillteam, selectedOpponentIds, selectedSeason])
 
   function calculateFilteredStats(
     games: any[],
     killteamFilter: string,
     opponentKillteamFilter: string,
     opponentIds: string[],
+    seasonFilter: SeasonFilter,
   ) {
-    let filteredGames = games
+    let filteredGames = games.filter((game) => isInSeason(game.created_at, seasonFilter))
 
     // Filter by selected opponents (players)
     filteredGames = filteredGames.filter((game) => {
@@ -823,7 +829,15 @@ setEnemyKillteamStats(enemyKillteams)
             <div className="space-y-4">
               <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
                 <h3 className="text-lg font-semibold">Operations Statistics</h3>
-                <div className="flex flex-col gap-2 md:flex-row md:items-center md:gap-4">
+                <div className="flex flex-col gap-2 md:flex-row md:flex-wrap md:items-center md:gap-4">
+                  <div className="flex flex-col gap-1 md:flex-row md:items-center md:gap-2">
+                    <span className="text-sm text-muted-foreground">Season:</span>
+                    <SeasonSelect
+                      value={selectedSeason}
+                      onValueChange={setSelectedSeason}
+                      className="w-full md:w-[150px]"
+                    />
+                  </div>
                   <div className="flex flex-col gap-1 md:flex-row md:items-center md:gap-2">
                     <span className="text-sm text-muted-foreground">Kill Team:</span>
                     <Select value={selectedKillteam} onValueChange={setSelectedKillteam}>

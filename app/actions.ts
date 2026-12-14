@@ -54,6 +54,25 @@ export async function submitGame(formData: FormData) {
       return { error: "Invalid selection for dropdown fields" }
     }
 
+    const layoutPackRaw = (formData.get("layout_pack_id") as string | null)?.trim() || ""
+    let layoutPackId: number | null = null
+    if (layoutPackRaw) {
+      const parsedPackId = Number.parseInt(layoutPackRaw, 10)
+      if (!Number.isInteger(parsedPackId) || String(parsedPackId) !== layoutPackRaw) {
+        return { error: "Invalid layout pack" }
+      }
+      const { data: pack } = await supabase
+        .from("layout_packs")
+        .select("id")
+        .eq("id", parsedPackId)
+        .eq("killzone_id", killzoneId)
+        .maybeSingle()
+      if (!pack) {
+        return { error: "Layout pack does not belong to the selected killzone" }
+      }
+      layoutPackId = pack.id
+    }
+
     // Validate scores (0-6)
     const scores = [
       player1TacopScore,
@@ -203,6 +222,7 @@ export async function submitGame(formData: FormData) {
       country_id: countryId,
       killzone_id: killzoneId,
       map_layout: mapLayout || null,
+      layout_pack_id: layoutPackId,
       critop_id: critopId,
       player1_id: player1Data.id,
       player1_killteam_id: player1KillteamId,

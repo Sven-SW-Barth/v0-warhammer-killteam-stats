@@ -1,9 +1,13 @@
 import { createClient } from "@/lib/supabase/server"
 import type { NextRequest } from "next/server"
+import { getSeason, parseSeasonFilter } from "@/lib/seasons"
 
 export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams
   const countryId = searchParams.get("country")
+  const seasonParam = searchParams.get("season")
+  const seasonFilter = seasonParam ? parseSeasonFilter(seasonParam) : "all"
+  const season = seasonFilter === "all" ? null : getSeason(seasonFilter)
 
   const supabase = await createClient()
 
@@ -30,6 +34,12 @@ export async function GET(request: NextRequest) {
 
       if (countryId && countryId !== "all") {
         query = query.eq("country_id", countryId)
+      }
+      if (season?.start) {
+        query = query.gte("created_at", season.start)
+      }
+      if (season?.end) {
+        query = query.lt("created_at", season.end)
       }
 
       const { data, error } = await query

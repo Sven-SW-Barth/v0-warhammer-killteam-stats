@@ -5,6 +5,8 @@ import { PlayerSearchCombobox } from "@/components/player-search-combobox"
 import { Button } from "@/components/ui/button"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { X } from "lucide-react"
+import { SeasonSelect } from "@/components/season-select"
+import { DEFAULT_SEASON, parseSeasonFilter, type SeasonFilter } from "@/lib/seasons"
 
 type Killteam = {
   id: number
@@ -21,6 +23,17 @@ export function MatchlogFilters({ killteams }: MatchlogFiltersProps) {
   const playerId = searchParams.get("player") || ""
   const killteamId = searchParams.get("killteam") || ""
   const opponentKillteamId = searchParams.get("opponent") || ""
+  const season = parseSeasonFilter(searchParams.get("season"))
+
+  const handleSeasonChange = (value: SeasonFilter) => {
+    const params = new URLSearchParams(searchParams.toString())
+    if (value === DEFAULT_SEASON) {
+      params.delete("season")
+    } else {
+      params.set("season", value)
+    }
+    router.push(`/matchlog?${params.toString()}`)
+  }
 
   const handlePlayerChange = (value: string) => {
     const params = new URLSearchParams(searchParams.toString())
@@ -58,12 +71,18 @@ export function MatchlogFilters({ killteams }: MatchlogFiltersProps) {
     router.push(`/matchlog?${params.toString()}`)
   }
 
-  const hasActiveFilters = playerId || killteamId || opponentKillteamId
+  const hasActiveFilters = playerId || killteamId || opponentKillteamId || season !== DEFAULT_SEASON
   const isKillteamSelected = killteamId && killteamId !== "all"
 
   return (
     <div className="mb-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
+        <div className="sm:w-44">
+          <label htmlFor="matchlog-season" className="mb-2 block text-sm font-medium text-foreground">
+            Season
+          </label>
+          <SeasonSelect id="matchlog-season" value={season} onValueChange={handleSeasonChange} />
+        </div>
         <div className="flex-1">
           <label className="mb-2 block text-sm font-medium text-foreground">Filter by Player</label>
           <PlayerSearchCombobox

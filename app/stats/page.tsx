@@ -2,6 +2,7 @@ import { createClient } from "@/lib/supabase/server"
 import { StatsFactionTable } from "@/components/stats-faction-table"
 import { StatsFilters } from "@/components/stats-filters"
 import { Trophy, Target, MapPin, Map } from "lucide-react"
+import { isInSeason, parseSeasonFilter } from "@/lib/seasons"
 
 export default async function StatsPage({
   searchParams,
@@ -17,6 +18,7 @@ export default async function StatsPage({
   const killzoneId = params.killzoneId as string | undefined
   const showLessThan3Games = params.showLessThan3Games !== "false"
   const showDeclassified = params.showDeclassified !== "false"
+  const season = parseSeasonFilter(params.season as string | undefined)
 
   // Fetch all games with pagination to bypass Supabase 1000 row limit
   const fetchAllGames = async () => {
@@ -82,6 +84,8 @@ export default async function StatsPage({
   ])
 
   const filteredGames = games?.filter((game: any) => {
+    if (!isInSeason(game.created_at, season)) return false
+
     // Date filter
     if (startDate && new Date(game.created_at) < new Date(startDate)) return false
     if (endDate && new Date(game.created_at) > new Date(endDate)) return false
@@ -286,6 +290,7 @@ export default async function StatsPage({
           countries={serializedStats.countries}
           rulesUpdates={serializedStats.rulesUpdates}
           initialFilters={{
+            season,
             startDate,
             endDate,
             countryId,
