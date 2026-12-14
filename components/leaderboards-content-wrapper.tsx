@@ -11,7 +11,8 @@ export function LeaderboardsContentWrapper() {
   const searchParams = useSearchParams()
 
   const country = searchParams.get("country") || "all"
-  const queryString = new URLSearchParams({ country }).toString()
+  const season = searchParams.get("season") || "all"
+  const queryString = new URLSearchParams({ country, season }).toString()
 
   const { data, error, isLoading } = useSWR(`/api/leaderboards?${queryString}`, fetcher, {
     revalidateOnFocus: false,
@@ -30,8 +31,16 @@ export function LeaderboardsContentWrapper() {
     )
   }
 
-  if (!data || !data.players || data.players.length === 0) {
+  if (!data || !data.players) {
     return <LeaderboardsSkeleton />
+  }
+
+  if (data.players.length === 0) {
+    return (
+      <div className="rounded-lg border border-border bg-card p-6 text-center">
+        <p className="text-muted-foreground">No games recorded for this selection yet.</p>
+      </div>
+    )
   }
 
   return <LeaderboardsContent players={data.players} />
