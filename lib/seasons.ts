@@ -1,4 +1,4 @@
-export type SeasonId = "Tombworld" | "Armageddon"
+export type SeasonId = "Volkus" | "Tombworld" | "Armageddon"
 export type SeasonFilter = SeasonId | "all"
 
 export interface Season {
@@ -10,12 +10,14 @@ export interface Season {
   end: string | null
 }
 
-// Season boundaries use Central European Time (19.12.2026 00:00 CET).
+// Season boundaries use Central European Time, aligned with the first balance slate of each season.
+const TOMBWORLD_START = "2025-08-30T00:00:00+02:00"
 const ARMAGEDDON_START = "2026-12-19T00:00:00+01:00"
 
 export const SEASONS: Season[] = [
   { id: "Armageddon", name: "Armageddon", start: ARMAGEDDON_START, end: null },
-  { id: "Tombworld", name: "Tombworld", start: null, end: ARMAGEDDON_START },
+  { id: "Tombworld", name: "Tombworld", start: TOMBWORLD_START, end: ARMAGEDDON_START },
+  { id: "Volkus", name: "Volkus", start: null, end: TOMBWORLD_START },
 ]
 
 export const DEFAULT_SEASON: SeasonId = "Armageddon"
@@ -41,6 +43,11 @@ export function getSeasonForDate(date: string | Date): SeasonId {
 
 export function isInSeason(date: string | Date, filter: SeasonFilter): boolean {
   return filter === "all" || getSeasonForDate(date) === filter
+}
+
+/** Balance slates have a date-only release_date (YYYY-MM-DD); midday UTC keeps it on the right side of a CET boundary. */
+export function isSlateInSeason(releaseDate: string, filter: SeasonFilter): boolean {
+  return isInSeason(`${releaseDate}T12:00:00Z`, filter)
 }
 
 /** The season new games are submitted into (based on the current date). */
