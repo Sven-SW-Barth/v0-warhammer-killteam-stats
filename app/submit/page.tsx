@@ -1,5 +1,6 @@
 import { GameEntryForm } from "@/components/game-entry-form"
 import { createClient } from "@/lib/supabase/server"
+import { getCurrentSeason, isOpInSeason } from "@/lib/seasons"
 
 export default async function SubmitPage() {
   const supabase = await createClient()
@@ -20,6 +21,8 @@ export default async function SubmitPage() {
     supabase.from("players").select("id, playertag").order("playertag"),
   ])
 
+  const currentSeason = getCurrentSeason()
+
   return (
     <div className="min-h-screen bg-background">
       <div className="container mx-auto px-4 py-6 sm:py-8">
@@ -37,8 +40,8 @@ export default async function SubmitPage() {
             players={players || []}
             countries={countries || []}
             killzones={killzones || []}
-            critops={critops || []}
-            tacops={tacops || []}
+            critops={(critops || []).filter((op) => isOpInSeason(op, currentSeason))}
+            tacops={(tacops || []).filter((op) => isOpInSeason(op, currentSeason))}
             killteams={killteams || []}
           />
         </div>

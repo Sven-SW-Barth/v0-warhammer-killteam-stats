@@ -12,6 +12,8 @@ import { Badge } from "@/components/ui/badge"
 import { Checkbox } from "@/components/ui/checkbox"
 import { CalendarIcon, Filter, X } from "lucide-react"
 import { format } from "date-fns"
+import { SeasonSelect } from "@/components/season-select"
+import { DEFAULT_SEASON, type SeasonFilter } from "@/lib/seasons"
 
 type Killzone = {
   id: number
@@ -35,6 +37,7 @@ type StatsFiltersProps = {
   countries?: Country[]
   rulesUpdates?: RulesUpdate[]
   initialFilters?: {
+    season?: SeasonFilter
     startDate?: string
     endDate?: string
     countryId?: string
@@ -84,6 +87,7 @@ export function StatsFilters({ killzones = [], countries = [], rulesUpdates = []
   const [endDate, setEndDate] = useState<Date | undefined>(
     initialFilters.endDate ? new Date(initialFilters.endDate) : undefined,
   )
+  const [season, setSeason] = useState<SeasonFilter>(initialFilters.season || DEFAULT_SEASON)
   const [countryId, setCountryId] = useState<string>(initialFilters.countryId || "all")
   const [killzoneId, setKillzoneId] = useState<string>(initialFilters.killzoneId || "all")
 
@@ -118,6 +122,7 @@ export function StatsFilters({ killzones = [], countries = [], rulesUpdates = []
   const applyFilters = () => {
     const params = new URLSearchParams()
 
+    params.set("season", season)
     if (startDate) {
       params.set("startDate", format(startDate, "yyyy-MM-dd"))
     }
@@ -145,6 +150,7 @@ export function StatsFilters({ killzones = [], countries = [], rulesUpdates = []
     setUseCustomEndDate(false)
     setStartDate(hivestormEntry ? new Date(hivestormEntry.release_date) : undefined)
     setEndDate(undefined)
+    setSeason(DEFAULT_SEASON)
     setCountryId("all")
     setKillzoneId("all")
     setShowLessThan3Games(true)
@@ -166,6 +172,11 @@ export function StatsFilters({ killzones = [], countries = [], rulesUpdates = []
               Active
             </Badge>
           )}
+        </div>
+
+        <div className="mb-4 flex flex-col gap-2 md:max-w-xs">
+          <Label htmlFor="stats-season">Season</Label>
+          <SeasonSelect id="stats-season" value={season} onValueChange={setSeason} />
         </div>
 
         {/* Timeframe Section */}

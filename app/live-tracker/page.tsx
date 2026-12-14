@@ -4,6 +4,7 @@ import { useState, useEffect } from "react"
 import { LiveTrackerForm } from "@/components/live-tracker-form"
 import { LiveTrackerSetupForm, type GameSetup as SetupData } from "@/components/live-tracker-setup-form"
 import { createClient } from "@/lib/supabase/client"
+import { getCurrentSeason, isOpInSeason } from "@/lib/seasons"
 
 type TacOp = {
   id: number
@@ -82,9 +83,10 @@ export default function LiveTrackerPage() {
           supabase.from("players").select("id, playertag").order("playertag"),
         ])
 
-      if (tacopResult.data) setTacops(tacopResult.data)
+      const currentSeason = getCurrentSeason()
+      if (tacopResult.data) setTacops(tacopResult.data.filter((op) => isOpInSeason(op, currentSeason)))
       if (killzoneResult.data) setKillzones(killzoneResult.data)
-      if (critopResult.data) setCritops(critopResult.data)
+      if (critopResult.data) setCritops(critopResult.data.filter((op) => isOpInSeason(op, currentSeason)))
       if (killteamResult.data) setKillteams(killteamResult.data)
       if (countryResult.data) setCountries(countryResult.data) // Set countries data
       if (playerResult.data) setPlayers(playerResult.data)
