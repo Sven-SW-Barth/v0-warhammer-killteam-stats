@@ -37,7 +37,7 @@ export function SeasonLaunchBanner() {
                 href="/leaderboards?sort=games"
                 className="font-semibold underline underline-offset-2 hover:no-underline"
               >
-                {'"ImperialTruth"'}
+                ImperialTruth
               </Link>
               {" and keep on tracking."}
             </p>
