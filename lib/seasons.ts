@@ -12,7 +12,22 @@ export interface Season {
 
 // Season boundaries use Central European Time, aligned with the first balance slate of each season.
 const TOMBWORLD_START = "2025-08-30T00:00:00+02:00"
-const ARMAGEDDON_START = "2026-12-19T00:00:00+01:00"
+// Armageddon launches early (pre-release) on 14.12.2026; its balance slate is officially dated 19.12.2026.
+const ARMAGEDDON_START = "2026-12-14T00:00:00+01:00"
+
+/** Slates that take effect before their official release_date: official date -> effective date. */
+const PRE_RELEASE_SLATES: Record<string, string> = {
+  "2026-12-19": "2026-12-14",
+}
+
+/** The date a balance slate actually takes effect for filtering (YYYY-MM-DD). */
+export function getSlateEffectiveDate(releaseDate: string): string {
+  return PRE_RELEASE_SLATES[releaseDate] ?? releaseDate
+}
+
+export function isPreReleaseSlate(releaseDate: string): boolean {
+  return releaseDate in PRE_RELEASE_SLATES
+}
 
 export const SEASONS: Season[] = [
   { id: "Armageddon", name: "Armageddon", start: ARMAGEDDON_START, end: null },
@@ -47,7 +62,7 @@ export function isInSeason(date: string | Date, filter: SeasonFilter): boolean {
 
 /** Balance slates have a date-only release_date (YYYY-MM-DD); midday UTC keeps it on the right side of a CET boundary. */
 export function isSlateInSeason(releaseDate: string, filter: SeasonFilter): boolean {
-  return isInSeason(`${releaseDate}T12:00:00Z`, filter)
+  return isInSeason(`${getSlateEffectiveDate(releaseDate)}T12:00:00Z`, filter)
 }
 
 /** The season new games are submitted into (based on the current date). */

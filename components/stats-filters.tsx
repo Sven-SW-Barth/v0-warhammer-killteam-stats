@@ -13,7 +13,13 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { CalendarIcon, Filter, X } from "lucide-react"
 import { format } from "date-fns"
 import { SeasonSelect } from "@/components/season-select"
-import { DEFAULT_SEASON, isSlateInSeason, type SeasonFilter } from "@/lib/seasons"
+import {
+  DEFAULT_SEASON,
+  getSlateEffectiveDate,
+  isPreReleaseSlate,
+  isSlateInSeason,
+  type SeasonFilter,
+} from "@/lib/seasons"
 
 type Killzone = {
   id: number
@@ -30,6 +36,17 @@ type RulesUpdate = {
   id: number
   name: string
   release_date: string
+}
+
+const slateDate = (slate: RulesUpdate) => new Date(getSlateEffectiveDate(slate.release_date))
+
+function SlateLabel({ slate }: { slate: RulesUpdate }) {
+  return (
+    <>
+      {slate.name} ({isPreReleaseSlate(slate.release_date) && <em>Pre </em>}
+      {format(new Date(slate.release_date), "dd.MM.yyyy")})
+    </>
+  )
 }
 
 type StatsFiltersProps = {
@@ -68,7 +85,7 @@ export function StatsFilters({ killzones = [], countries = [], rulesUpdates = []
   // Determine initial start rules update ID from date
   const getInitialStartRulesUpdateId = () => {
     if (initialFilters.startDate) {
-      const matchingUpdate = rulesUpdates.find(ru => ru.release_date === initialFilters.startDate)
+      const matchingUpdate = rulesUpdates.find(ru => getSlateEffectiveDate(ru.release_date) === initialFilters.startDate)
       if (matchingUpdate) return String(matchingUpdate.id)
       return "custom"
     }
@@ -78,7 +95,7 @@ export function StatsFilters({ killzones = [], countries = [], rulesUpdates = []
   // Determine initial end rules update ID from date
   const getInitialEndRulesUpdateId = () => {
     if (initialFilters.endDate) {
-      const matchingUpdate = rulesUpdates.find(ru => ru.release_date === initialFilters.endDate)
+      const matchingUpdate = rulesUpdates.find(ru => getSlateEffectiveDate(ru.release_date) === initialFilters.endDate)
       if (matchingUpdate) return String(matchingUpdate.id)
       return "custom"
     }
@@ -94,7 +111,7 @@ export function StatsFilters({ killzones = [], countries = [], rulesUpdates = []
     initialFilters.startDate
       ? new Date(initialFilters.startDate)
       : initialDefaultStart
-        ? new Date(initialDefaultStart.release_date)
+        ? slateDate(initialDefaultStart)
         : undefined,
   )
   const [endDate, setEndDate] = useState<Date | undefined>(
@@ -109,7 +126,7 @@ export function StatsFilters({ killzones = [], countries = [], rulesUpdates = []
     setEndRulesUpdateId("all")
     setUseCustomStartDate(false)
     setUseCustomEndDate(false)
-    setStartDate(defaultStart ? new Date(defaultStart.release_date) : undefined)
+    setStartDate(defaultStart ? slateDate(defaultStart) : undefined)
     setEndDate(undefined)
   }
 
@@ -128,7 +145,7 @@ export function StatsFilters({ killzones = [], countries = [], rulesUpdates = []
     if (!useCustomStartDate && startRulesUpdateId && startRulesUpdateId !== "all") {
       const selectedUpdate = rulesUpdates.find(ru => String(ru.id) === startRulesUpdateId)
       if (selectedUpdate) {
-        setStartDate(new Date(selectedUpdate.release_date))
+        setStartDate(slateDate(selectedUpdate))
       }
     }
   }, [startRulesUpdateId, useCustomStartDate, rulesUpdates])
@@ -138,7 +155,7 @@ export function StatsFilters({ killzones = [], countries = [], rulesUpdates = []
     if (!useCustomEndDate && endRulesUpdateId && endRulesUpdateId !== "all") {
       const selectedUpdate = rulesUpdates.find(ru => String(ru.id) === endRulesUpdateId)
       if (selectedUpdate) {
-        setEndDate(new Date(selectedUpdate.release_date))
+        setEndDate(slateDate(selectedUpdate))
       }
     } else if (!useCustomEndDate && endRulesUpdateId === "all") {
       setEndDate(undefined)
@@ -221,7 +238,7 @@ export function StatsFilters({ killzones = [], countries = [], rulesUpdates = []
                 <SelectContent>
                   {seasonSlates.map((ru) => (
                     <SelectItem key={ru.id} value={String(ru.id)}>
-                      {ru.name} ({format(new Date(ru.release_date), "dd.MM.yyyy")})
+                      <SlateLabel slate={ru} />
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -235,7 +252,7 @@ export function StatsFilters({ killzones = [], countries = [], rulesUpdates = []
                     if (!checked && startRulesUpdateId) {
                       const selectedUpdate = rulesUpdates.find(ru => String(ru.id) === startRulesUpdateId)
                       if (selectedUpdate) {
-                        setStartDate(new Date(selectedUpdate.release_date))
+                        setStartDate(slateDate(selectedUpdate))
                       }
                     }
                   }}
@@ -280,7 +297,7 @@ export function StatsFilters({ killzones = [], countries = [], rulesUpdates = []
                   <SelectItem value="all">Today (Latest)</SelectItem>
                   {seasonSlates.map((ru) => (
                     <SelectItem key={ru.id} value={String(ru.id)}>
-                      {ru.name} ({format(new Date(ru.release_date), "dd.MM.yyyy")})
+                      <SlateLabel slate={ru} />
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -297,7 +314,7 @@ export function StatsFilters({ killzones = [], countries = [], rulesUpdates = []
                       } else {
                         const selectedUpdate = rulesUpdates.find(ru => String(ru.id) === endRulesUpdateId)
                         if (selectedUpdate) {
-                          setEndDate(new Date(selectedUpdate.release_date))
+                          setEndDate(slateDate(selectedUpdate))
                         }
                       }
                     }
