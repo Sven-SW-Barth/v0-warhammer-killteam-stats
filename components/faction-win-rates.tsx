@@ -21,7 +21,8 @@ type FactionStat = {
   avgScore: number
   color: string
   seasons: number
-}
+  declassified?: boolean
+  }
 
 type Killzone = {
   id: number
@@ -81,7 +82,7 @@ export function FactionWinRates({
 
   const mutableFactionStats = factionStats.map((stat) => ({ ...stat }))
   const filteredBySeason = excludeSeason1
-    ? mutableFactionStats.filter((stat) => stat.seasons !== 1)
+    ? mutableFactionStats.filter((stat) => !stat.declassified)
     : mutableFactionStats
 
   const filteredForChart = showAllFactions ? filteredBySeason : filteredBySeason.filter((stat) => stat.totalGames >= 3)

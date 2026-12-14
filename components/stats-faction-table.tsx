@@ -8,6 +8,7 @@ interface FactionStat {
   id: number
   name: string
   seasons: number
+  declassified?: boolean
   color: string
   wins: number
   losses: number
@@ -42,7 +43,7 @@ export function StatsFactionTable({ factionStats, showLessThan3Games, showDeclas
 
   const filteredStats = factionStats.filter((stat) => {
     if (!showLessThan3Games && stat.totalGames < 3) return false
-    if (!showDeclassified && stat.seasons <= 1) return false
+    if (!showDeclassified && stat.declassified) return false
     return true
   })
 

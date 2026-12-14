@@ -2,7 +2,7 @@
 
 import { useMemo } from "react"
 import { useSearchParams } from "next/navigation"
-import { SortablePlayersTable } from "@/components/sortable-players-table"
+import { SortablePlayersTable, SORT_COLUMNS } from "@/components/sortable-players-table"
 
 type Player = {
   id: string
@@ -23,6 +23,8 @@ type Player = {
 export function LeaderboardsContent({ players }: { players: Player[] }) {
   const searchParams = useSearchParams()
   const searchQuery = searchParams.get("search") || ""
+  const sortParam = searchParams.get("sort")
+  const initialSortColumn = SORT_COLUMNS.find((column) => column === sortParam) ?? "elo"
 
   const filteredPlayers = useMemo(() => {
     if (!searchQuery.trim()) {
@@ -35,7 +37,7 @@ export function LeaderboardsContent({ players }: { players: Player[] }) {
 
   return (
     <div className="mb-6 sm:mb-8">
-      <SortablePlayersTable players={filteredPlayers} />
+      <SortablePlayersTable key={initialSortColumn} players={filteredPlayers} initialSortColumn={initialSortColumn} />
     </div>
   )
 }

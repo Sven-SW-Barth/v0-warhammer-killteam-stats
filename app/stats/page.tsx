@@ -75,7 +75,7 @@ export default async function StatsPage({
     { data: rulesUpdates },
   ] = await Promise.all([
     fetchAllGames(),
-    supabase.from("killteams").select("id, name, seasons, color"),
+    supabase.from("killteams").select("id, name, seasons, color, declassified"),
     supabase.from("killzones").select("id, name").order("name"),
     supabase.from("critops").select("id, name").order("name"),
     supabase.from("tacops").select("id, name").order("name"),
@@ -205,6 +205,7 @@ export default async function StatsPage({
         id: kt.id,
         name: kt.name,
         seasons: kt.seasons || [],
+  declassified: Boolean(kt.declassified),
         color: kt.color || "#6366f1",
         wins: stats.wins,
         losses: stats.losses,

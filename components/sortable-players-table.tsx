@@ -25,11 +25,19 @@ type Player = {
   isSupporter?: boolean // Added supporter field
 }
 
-type SortColumn = "elo" | "games" | "winRate" | "avgScore" | "wins"
+export type SortColumn = "elo" | "games" | "winRate" | "avgScore" | "wins"
 type SortDirection = "asc" | "desc"
 
-export function SortablePlayersTable({ players }: { players: Player[] }) {
-  const [sortColumn, setSortColumn] = useState<SortColumn>("elo")
+export const SORT_COLUMNS: SortColumn[] = ["elo", "games", "winRate", "avgScore", "wins"]
+
+export function SortablePlayersTable({
+  players,
+  initialSortColumn = "elo",
+}: {
+  players: Player[]
+  initialSortColumn?: SortColumn
+}) {
+  const [sortColumn, setSortColumn] = useState<SortColumn>(initialSortColumn)
   const [sortDirection, setSortDirection] = useState<SortDirection>("desc")
   const [hideUnder3Games, setHideUnder3Games] = useState(false)
 

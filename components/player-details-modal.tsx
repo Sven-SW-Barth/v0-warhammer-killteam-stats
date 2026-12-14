@@ -93,6 +93,11 @@ interface EnemyKillteamStats {
   winRate: number
 }
 
+const PLAYER_ICONS: Record<string, string> = {
+  effdeedee: "/necron-symbol.svg",
+  dalmose: "/dalmose-symbol.png",
+}
+
 export function PlayerDetailsModal({ playerId, playerName, open, onOpenChange }: PlayerDetailsModalProps) {
   const [loading, setLoading] = useState(true)
   const [tacOpStats, setTacOpStats] = useState<TacOpStats[]>([])
@@ -742,11 +747,11 @@ setEnemyKillteamStats(enemyKillteams)
       >
         <DialogHeader>
           <DialogTitle className="text-2xl flex items-center gap-2">
-            {playerName.toLowerCase() === "effdeedee" && (
+            {PLAYER_ICONS[playerName.toLowerCase()] && (
               <img
-                src="/necron-symbol.svg"
+                src={PLAYER_ICONS[playerName.toLowerCase()]}
                 alt=""
-                className="h-7 w-7 shrink-0"
+                className="h-7 w-7 shrink-0 rounded-sm object-cover"
                 aria-hidden="true"
               />
             )}
