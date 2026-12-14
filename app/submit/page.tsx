@@ -11,6 +11,7 @@ export default async function SubmitPage() {
     { data: tacops },
     { data: killteams },
     { data: players },
+    { data: layoutPacks },
   ] = await Promise.all([
     supabase.from("countries").select("*").order("name"),
     supabase.from("killzones").select("*").order("name"),
@@ -18,6 +19,7 @@ export default async function SubmitPage() {
     supabase.from("tacops").select("*").order("archetype, name"),
     supabase.from("killteams").select("*").order("name"),
     supabase.from("players").select("id, playertag").order("playertag"),
+    supabase.from("layout_packs").select("id, killzone_id, name, sort_order").order("sort_order"),
   ])
 
   return (
@@ -40,6 +42,7 @@ export default async function SubmitPage() {
             critops={critops || []}
             tacops={tacops || []}
             killteams={killteams || []}
+            layoutPacks={layoutPacks || []}
           />
         </div>
       </div>
