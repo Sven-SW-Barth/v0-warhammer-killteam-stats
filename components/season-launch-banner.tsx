@@ -23,15 +23,23 @@ export function SeasonLaunchBanner() {
   return (
     <div role="region" aria-label="Season announcement" className="border-b border-primary/40 bg-primary text-primary-foreground">
       <div className="container mx-auto px-4 py-2.5">
-        <div className="flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
+        <div className="flex items-center gap-4">
+          <div className="h-6 w-6 shrink-0" aria-hidden="true" />
+          <div className="flex flex-1 items-center justify-center gap-3">
             <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <p className="text-sm leading-relaxed text-pretty">
+            <p className="text-center text-sm leading-relaxed text-pretty">
               <strong className="font-semibold">New Kill Team season is live now!</strong>{" "}
               <Link href="/stats" className="font-medium underline underline-offset-2 hover:no-underline">
                 Season filter added
               </Link>
-              {" — data is reset but not lost. Keep tracking!"}
+              {" — Data is reset but not lost. Be like our man "}
+              <Link
+                href="/leaderboards?sort=games"
+                className="font-semibold underline underline-offset-2 hover:no-underline"
+              >
+                {'"ImperialTruth"'}
+              </Link>
+              {" and keep on tracking."}
             </p>
           </div>
           <button
