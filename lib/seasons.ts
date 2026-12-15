@@ -60,6 +60,24 @@ export function isInSeason(date: string | Date, filter: SeasonFilter): boolean {
   return filter === "all" || getSeasonForDate(date) === filter
 }
 
+/** A game's season comes from its Approved Ops (stored `season`); older rows without one fall back to the date. */
+export function getGameSeason(game: { season?: string | null; created_at: string }): SeasonId {
+  return SEASONS.some((s) => s.id === game.season) ? (game.season as SeasonId) : getSeasonForDate(game.created_at)
+}
+
+export function isGameInSeason(game: { season?: string | null; created_at: string }, filter: SeasonFilter): boolean {
+  return filter === "all" || getGameSeason(game) === filter
+}
+
+/** Infers the season from the ops played: AO26 ops are Armageddon-only, AO25 ops are Tombworld/Volkus. */
+export function getSeasonFromOps(opSeasons: Array<string[] | null | undefined>, date: string | Date): SeasonId {
+  if (opSeasons.some((s) => s?.length === 1 && s[0] === "Armageddon")) return "Armageddon"
+  if (opSeasons.some((s) => s && s.length > 0 && !s.includes("Armageddon"))) {
+    return new Date(date).getTime() < new Date(TOMBWORLD_START).getTime() ? "Volkus" : "Tombworld"
+  }
+  return getSeasonForDate(date)
+}
+
 /** Balance slates have a date-only release_date (YYYY-MM-DD); midday UTC keeps it on the right side of a CET boundary. */
 export function isSlateInSeason(releaseDate: string, filter: SeasonFilter): boolean {
   return isInSeason(`${getSlateEffectiveDate(releaseDate)}T12:00:00Z`, filter)
