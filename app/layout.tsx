@@ -1,5 +1,5 @@
 import type React from "react"
-import type { Metadata } from "next"
+import type { Metadata, Viewport } from "next"
 import { IBM_Plex_Mono, VT323 } from "next/font/google"
 import { Suspense } from "react"
 import { Analytics } from "@vercel/analytics/next"
@@ -31,6 +31,12 @@ export const metadata: Metadata = {
   },
 }
 
+export const viewport: Viewport = {
+  themeColor: "#0a130c",
+  colorScheme: "dark",
+  viewportFit: "cover",
+}
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -39,6 +45,10 @@ export default function RootLayout({
   return (
     <html lang="en" className={`dark bg-background ${terminal.variable} ${vt.variable}`}>
       <body className="font-sans flex min-h-screen flex-col">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-x-0 top-0 z-[60] h-[env(safe-area-inset-top)] bg-background"
+        />
         <ServiceAlertBanner />
         <SeasonLaunchBanner />
         <Navigation />
