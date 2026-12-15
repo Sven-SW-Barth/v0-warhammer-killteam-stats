@@ -78,9 +78,12 @@ export function getSeasonFromOps(opSeasons: Array<string[] | null | undefined>, 
   return getSeasonForDate(date)
 }
 
-/** Balance slates have a date-only release_date (YYYY-MM-DD); midday UTC keeps it on the right side of a CET boundary. */
+/**
+ * Balance slates have a date-only release_date (YYYY-MM-DD); midday UTC keeps it on the right side of a CET boundary.
+ * Season membership uses the official date, so a pre-release slate stays in the season it was released for.
+ */
 export function isSlateInSeason(releaseDate: string, filter: SeasonFilter): boolean {
-  return isInSeason(`${getSlateEffectiveDate(releaseDate)}T12:00:00Z`, filter)
+  return isInSeason(`${releaseDate}T12:00:00Z`, filter)
 }
 
 /** The season new games are submitted into (based on the current date). */
