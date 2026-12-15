@@ -1,6 +1,6 @@
 import type React from "react"
 import type { Metadata } from "next"
-import { Inter } from "next/font/google"
+import { IBM_Plex_Mono, VT323 } from "next/font/google"
 import { Suspense } from "react"
 import { Analytics } from "@vercel/analytics/next"
 import { Navigation } from "@/components/navigation"
@@ -10,7 +10,12 @@ import { ServiceAlertBanner } from "@/components/service-alert-banner"
 import { SeasonLaunchBanner } from "@/components/season-launch-banner"
 import "./globals.css"
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-sans" })
+const terminal = IBM_Plex_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-terminal",
+})
+const vt = VT323({ subsets: ["latin"], weight: "400", variable: "--font-vt" })
 
 export const metadata: Metadata = {
   title: "KT Open Play",
@@ -32,8 +37,8 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" className="dark">
-      <body className={`font-sans ${inter.variable} flex min-h-screen flex-col`}>
+    <html lang="en" className={`dark bg-background ${terminal.variable} ${vt.variable}`}>
+      <body className="font-sans flex min-h-screen flex-col">
         <ServiceAlertBanner />
         <SeasonLaunchBanner />
         <Navigation />

@@ -9,14 +9,14 @@ export function Navigation() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
   return (
-    <nav className="sticky top-0 z-50 border-b border-border bg-card">
+    <nav className="sticky top-0 z-50 border-b border-border bg-card/95 backdrop-blur">
       <div className="container mx-auto px-4">
         <div className="flex h-16 items-center justify-between">
           <Link href="/" className="flex items-center gap-2 transition-opacity hover:opacity-80">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-gradient-to-br from-black to-primary">
-              <Skull className="h-6 w-6 text-primary-foreground" />
+            <div className="cogitator-frame flex h-10 w-10 items-center justify-center bg-background">
+              <Skull className="h-6 w-6 text-primary" aria-hidden="true" />
             </div>
-            <div className="text-xl font-bold text-foreground">KT Open Play</div>
+            <div className="font-display text-2xl uppercase tracking-wider text-foreground">KT Open Play</div>
           </Link>
 
           {/* Desktop Navigation */}
@@ -24,25 +24,25 @@ export function Navigation() {
             <div className="flex items-center gap-1">
               <Link
                 href="/stats"
-                className="rounded-md px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                className="px-4 py-2 text-sm font-medium uppercase tracking-widest text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
               >
                 Statistics
               </Link>
               <Link
                 href="/matchlog"
-                className="rounded-md px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                className="px-4 py-2 text-sm font-medium uppercase tracking-widest text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
               >
                 Matchlog
               </Link>
               <Link
                 href="/leaderboards"
-                className="rounded-md px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                className="px-4 py-2 text-sm font-medium uppercase tracking-widest text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
               >
                 Leaderboards
               </Link>
               <Link
                 href="/live-tracker"
-                className="rounded-md px-4 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground relative"
+                className="px-4 py-2 text-sm font-medium uppercase tracking-widest text-muted-foreground transition-colors hover:bg-accent hover:text-foreground relative"
               >
                 Live Tracker
                 
@@ -69,28 +69,28 @@ export function Navigation() {
             <div className="flex flex-col gap-2">
               <Link
                 href="/stats"
-                className="rounded-md px-4 py-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                className="px-4 py-3 text-sm font-medium uppercase tracking-widest text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
                 onClick={() => setMobileMenuOpen(false)}
               >
                 Statistics
               </Link>
               <Link
                 href="/matchlog"
-                className="rounded-md px-4 py-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                className="px-4 py-3 text-sm font-medium uppercase tracking-widest text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
                 onClick={() => setMobileMenuOpen(false)}
               >
                 Matchlog
               </Link>
               <Link
                 href="/leaderboards"
-                className="rounded-md px-4 py-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                className="px-4 py-3 text-sm font-medium uppercase tracking-widest text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
                 onClick={() => setMobileMenuOpen(false)}
               >
                 Leaderboards
               </Link>
               <Link
                 href="/live-tracker"
-                className="rounded-md px-4 py-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground relative"
+                className="px-4 py-3 text-sm font-medium uppercase tracking-widest text-muted-foreground transition-colors hover:bg-accent hover:text-foreground relative"
                 onClick={() => setMobileMenuOpen(false)}
               >
                 Live Tracker
