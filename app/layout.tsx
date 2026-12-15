@@ -45,10 +45,6 @@ export default function RootLayout({
   return (
     <html lang="en" className={`dark bg-background ${terminal.variable} ${vt.variable}`}>
       <body className="font-sans flex min-h-screen flex-col">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none fixed inset-x-0 top-0 z-[60] h-[env(safe-area-inset-top)] bg-background"
-        />
         <ServiceAlertBanner />
         <SeasonLaunchBanner />
         <Navigation />
