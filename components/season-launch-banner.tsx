@@ -26,7 +26,7 @@ export function SeasonLaunchBanner() {
         <div className="flex items-center gap-4">
           <div className="h-6 w-6 shrink-0" aria-hidden="true" />
           <div className="flex flex-1 items-center justify-center gap-3">
-            <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <Sparkles className="hidden h-4 w-4 shrink-0 sm:block" aria-hidden="true" />
             <p className="text-center text-sm leading-relaxed text-pretty">
               <strong className="font-semibold">New Kill Team season is live now!</strong>{" "}
               <Link href="/stats" className="font-medium underline underline-offset-2 hover:no-underline">
