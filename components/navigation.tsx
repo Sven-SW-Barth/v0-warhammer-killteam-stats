@@ -9,7 +9,7 @@ export function Navigation() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
   return (
-    <nav className="sticky top-[env(safe-area-inset-top)] z-50 border-b border-border bg-card/95 backdrop-blur">
+    <nav className="sticky top-[env(safe-area-inset-top)] z-50 border-b border-border bg-card/95 backdrop-blur before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-[calc(env(safe-area-inset-top)+1px)] before:bg-card before:content-['']">
       <div className="container mx-auto px-4">
         <div className="flex h-16 items-center justify-between">
           <Link href="/" className="flex items-center gap-2 transition-opacity hover:opacity-80">
