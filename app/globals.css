@@ -122,10 +122,12 @@
     text-shadow: 0 0 6px color-mix(in oklch, var(--foreground) 35%, transparent);
     background-image: radial-gradient(ellipse at center, transparent 55%, oklch(0.08 0.02 145 / 0.7) 100%);
     background-attachment: fixed;
+    position: relative;
   }
+  /* Absolute rather than fixed: iOS 26 Safari tints the status bar from fixed elements at the top edge, and this transparent overlay would win over the header. */
   body::after {
     content: "";
-    position: fixed;
+    position: absolute;
     inset: 0;
     z-index: 100;
     pointer-events: none;
