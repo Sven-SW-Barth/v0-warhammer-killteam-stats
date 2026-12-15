@@ -39,52 +39,47 @@
   --sidebar-ring: oklch(0.708 0 0);
 }
 
-/* Updated dark theme colors for Warhammer 40k aesthetic */
+/* Cogitator terminal theme: green phosphor on a dark CRT, orange for alerts */
 .dark {
-  --background: oklch(0.08 0.02 250);
-  --foreground: oklch(0.95 0 0);
-  /* Increased card background from 0.16 to 0.18 for better accessibility */
-  --card: oklch(0.18 0.02 250);
-  --card-foreground: oklch(0.95 0 0);
-  /* Increased popover background to 0.18 to match card */
-  --popover: oklch(0.18 0.02 250);
-  --popover-foreground: oklch(0.95 0 0);
-  --primary: oklch(0.62 0.15 40);
-  --primary-foreground: oklch(0.98 0 0);
-  /* Increased secondary background for better layering */
-  --secondary: oklch(0.2 0.02 250);
-  --secondary-foreground: oklch(0.95 0 0);
-  /* Increased muted background for better layering */
-  --muted: oklch(0.2 0.02 250);
-  --muted-foreground: oklch(0.65 0 0);
-  /* Increased accent background to 0.32 for even brighter hover states */
-  --accent: oklch(0.32 0.02 250);
-  --accent-foreground: oklch(0.95 0 0);
-  --destructive: oklch(0.5 0.2 25);
-  --destructive-foreground: oklch(0.95 0 0);
-  --border: oklch(0.2 0.02 250);
-  /* Increased input background from 0.24 to 0.28 for much better visibility and contrast */
-  --input: oklch(0.28 0.02 250);
-  --ring: oklch(0.62 0.15 40);
-  /* Increased lightness and saturation for better contrast on dark background */
-  --chart-1: oklch(0.72 0.2 40);
-  --chart-2: oklch(0.68 0.18 50);
-  --chart-3: oklch(0.75 0.22 35);
-  --chart-4: oklch(0.7 0.19 45);
-  --chart-5: oklch(0.73 0.21 38);
-  /* Increased sidebar background to 0.18 to match card */
-  --sidebar: oklch(0.18 0.02 250);
-  --sidebar-foreground: oklch(0.95 0 0);
-  --sidebar-primary: oklch(0.62 0.15 40);
-  --sidebar-primary-foreground: oklch(0.98 0 0);
-  /* Increased sidebar accent for better layering */
-  --sidebar-accent: oklch(0.2 0.02 250);
-  --sidebar-accent-foreground: oklch(0.95 0 0);
-  --sidebar-border: oklch(0.2 0.02 250);
-  --sidebar-ring: oklch(0.62 0.15 40);
+  --background: oklch(0.14 0.02 145);
+  --foreground: oklch(0.9 0.19 133);
+  --card: oklch(0.18 0.03 145);
+  --card-foreground: oklch(0.9 0.19 133);
+  --popover: oklch(0.18 0.03 145);
+  --popover-foreground: oklch(0.9 0.19 133);
+  --primary: oklch(0.86 0.21 133);
+  --primary-foreground: oklch(0.16 0.03 145);
+  --secondary: oklch(0.23 0.04 145);
+  --secondary-foreground: oklch(0.9 0.19 133);
+  --muted: oklch(0.21 0.03 145);
+  --muted-foreground: oklch(0.72 0.11 135);
+  --accent: oklch(0.3 0.06 140);
+  --accent-foreground: oklch(0.94 0.17 130);
+  --destructive: oklch(0.68 0.19 45);
+  --destructive-foreground: oklch(0.16 0.03 145);
+  --border: oklch(0.46 0.1 138);
+  --input: oklch(0.23 0.04 145);
+  --ring: oklch(0.86 0.21 133);
+  --chart-1: oklch(0.86 0.21 133);
+  --chart-2: oklch(0.7 0.19 45);
+  --chart-3: oklch(0.65 0.14 145);
+  --chart-4: oklch(0.92 0.15 115);
+  --chart-5: oklch(0.55 0.11 150);
+  --radius: 0.125rem;
+  --sidebar: oklch(0.18 0.03 145);
+  --sidebar-foreground: oklch(0.9 0.19 133);
+  --sidebar-primary: oklch(0.86 0.21 133);
+  --sidebar-primary-foreground: oklch(0.16 0.03 145);
+  --sidebar-accent: oklch(0.3 0.06 140);
+  --sidebar-accent-foreground: oklch(0.94 0.17 130);
+  --sidebar-border: oklch(0.46 0.1 138);
+  --sidebar-ring: oklch(0.86 0.21 133);
 }
 
 @theme inline {
+  --font-sans: var(--font-terminal), ui-monospace, monospace;
+  --font-mono: var(--font-terminal), ui-monospace, monospace;
+  --font-display: var(--font-vt), var(--font-terminal), monospace;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -124,5 +119,44 @@
   }
   body {
     @apply bg-background text-foreground;
+    text-shadow: 0 0 6px color-mix(in oklch, var(--foreground) 35%, transparent);
+    background-image: radial-gradient(ellipse at center, transparent 55%, oklch(0.08 0.02 145 / 0.7) 100%);
+    background-attachment: fixed;
+  }
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+      to bottom,
+      oklch(0 0 0 / 0) 0px,
+      oklch(0 0 0 / 0) 2px,
+      oklch(0 0 0 / 0.18) 3px
+    );
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-weight: 400;
+    text-shadow: 0 0 10px color-mix(in oklch, var(--primary) 55%, transparent);
+  }
+  ::selection {
+    background: var(--primary);
+    color: var(--primary-foreground);
+    text-shadow: none;
+  }
+}
+
+@layer utilities {
+  .cogitator-frame {
+    border: 1px solid var(--border);
+    box-shadow:
+      inset 0 0 0 1px color-mix(in oklch, var(--primary) 12%, transparent),
+      0 0 18px color-mix(in oklch, var(--primary) 10%, transparent);
   }
 }
