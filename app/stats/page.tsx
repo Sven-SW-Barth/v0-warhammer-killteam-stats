@@ -84,13 +84,6 @@ export default async function StatsPage({
     supabase.from("rules_updates").select("id, name, release_date").order("release_date", { ascending: true }),
   ])
 
-  // UTC date of the first AO26 (Armageddon) game; its UTC midnight never excludes that game.
-  const firstArmageddonGameTime = games
-    .filter((game: any) => game.season === "Armageddon")
-    .reduce((earliest: number, game: any) => Math.min(earliest, new Date(game.created_at).getTime()), Infinity)
-  const firstArmageddonGameDate = Number.isFinite(firstArmageddonGameTime)
-    ? new Date(firstArmageddonGameTime).toISOString().slice(0, 10)
-    : undefined
 
   const filteredGames = games?.filter((game: any) => {
     if (!isGameInSeason(game, season)) return false
@@ -299,7 +292,6 @@ export default async function StatsPage({
           killzones={serializedStats.killzones}
           countries={serializedStats.countries}
           rulesUpdates={serializedStats.rulesUpdates}
-          preReleaseStartDate={firstArmageddonGameDate}
           initialFilters={{
             season,
             startDate,

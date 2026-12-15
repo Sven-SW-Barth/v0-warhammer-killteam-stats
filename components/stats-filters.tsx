@@ -52,8 +52,6 @@ type StatsFiltersProps = {
   killzones?: Killzone[]
   countries?: Country[]
   rulesUpdates?: RulesUpdate[]
-  /** Hidden start date (YYYY-MM-DD) for pre-release slates: the first AO26 game in the database. */
-  preReleaseStartDate?: string
   initialFilters?: {
     season?: SeasonFilter
     startDate?: string
@@ -69,12 +67,9 @@ export function StatsFilters({
   killzones = [],
   countries = [],
   rulesUpdates = [],
-  preReleaseStartDate,
   initialFilters = {},
 }: StatsFiltersProps) {
-  const getEffectiveDate = (releaseDate: string) =>
-    isPreReleaseSlate(releaseDate) && preReleaseStartDate ? preReleaseStartDate : getSlateEffectiveDate(releaseDate)
-  const slateDate = (slate: RulesUpdate) => new Date(getEffectiveDate(slate.release_date))
+  const slateDate = (slate: RulesUpdate) => new Date(getSlateEffectiveDate(slate.release_date))
   const router = useRouter()
   const pathname = usePathname()
   const [isPending, startTransition] = useTransition()
@@ -95,7 +90,7 @@ export function StatsFilters({
   // Determine initial start rules update ID from date
   const getInitialStartRulesUpdateId = () => {
     if (initialFilters.startDate) {
-      const matchingUpdate = rulesUpdates.find(ru => getEffectiveDate(ru.release_date) === initialFilters.startDate)
+      const matchingUpdate = rulesUpdates.find(ru => getSlateEffectiveDate(ru.release_date) === initialFilters.startDate)
       if (matchingUpdate) return String(matchingUpdate.id)
       return "custom"
     }
@@ -105,7 +100,7 @@ export function StatsFilters({
   // Determine initial end rules update ID from date
   const getInitialEndRulesUpdateId = () => {
     if (initialFilters.endDate) {
-      const matchingUpdate = rulesUpdates.find(ru => getEffectiveDate(ru.release_date) === initialFilters.endDate)
+      const matchingUpdate = rulesUpdates.find(ru => getSlateEffectiveDate(ru.release_date) === initialFilters.endDate)
       if (matchingUpdate) return String(matchingUpdate.id)
       return "custom"
     }

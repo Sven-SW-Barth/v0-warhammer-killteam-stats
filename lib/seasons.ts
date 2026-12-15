@@ -17,7 +17,7 @@ const ARMAGEDDON_START = "2026-12-14T00:00:00+01:00"
 
 /** Slates that take effect before their official release_date: official date -> effective date. */
 const PRE_RELEASE_SLATES: Record<string, string> = {
-  "2026-12-19": "2026-12-14",
+  "2026-12-19": "2026-12-06",
 }
 
 /** The date a balance slate actually takes effect for filtering (YYYY-MM-DD). */
