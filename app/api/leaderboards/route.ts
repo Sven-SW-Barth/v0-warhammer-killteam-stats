@@ -35,11 +35,8 @@ export async function GET(request: NextRequest) {
       if (countryId && countryId !== "all") {
         query = query.eq("country_id", countryId)
       }
-      if (season?.start) {
-        query = query.gte("created_at", season.start)
-      }
-      if (season?.end) {
-        query = query.lt("created_at", season.end)
+      if (season) {
+        query = query.eq("season", season.id)
       }
 
       const { data, error } = await query

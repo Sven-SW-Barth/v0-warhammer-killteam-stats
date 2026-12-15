@@ -3,6 +3,7 @@
 import { createClient } from "@/lib/supabase/server"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { revalidatePath } from "next/cache"
+import { getSeasonFromOps } from "@/lib/seasons"
 
 export async function submitGame(formData: FormData) {
   const supabase = await createClient()
@@ -217,8 +218,19 @@ export async function submitGame(formData: FormData) {
       player2EloAfter = Math.round(player2EloBefore + K * (actualScore2 - expectedScore2))
     }
 
+    const [{ data: playedTacops }, { data: playedCritop }] = await Promise.all([
+      supabase.from("tacops").select("seasons").in("id", [player1TacopId, player2TacopId]),
+      supabase.from("critops").select("seasons").eq("id", critopId).maybeSingle(),
+    ])
+    const gameDate = customDate ? new Date(customDate) : new Date()
+    const season = getSeasonFromOps(
+      [...(playedTacops ?? []).map((op) => op.seasons), playedCritop?.seasons],
+      gameDate,
+    )
+
     // Insert the game with ELO data (null for Anonymous games)
     const { error: gameError } = await supabase.from("games").insert({
+      season,
       country_id: countryId,
       killzone_id: killzoneId,
       map_layout: mapLayout || null,

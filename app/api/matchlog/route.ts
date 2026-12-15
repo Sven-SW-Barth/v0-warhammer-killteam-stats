@@ -21,11 +21,8 @@ export async function GET(request: Request) {
     const buildBaseQuery = (selectClause: string) => {
       let query = supabase.from("games").select(selectClause, { count: "exact" })
 
-      if (season?.start) {
-        query = query.gte("created_at", season.start)
-      }
-      if (season?.end) {
-        query = query.lt("created_at", season.end)
+      if (season) {
+        query = query.eq("season", season.id)
       }
 
       // Apply date filters

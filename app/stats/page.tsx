@@ -2,7 +2,7 @@ import { createClient } from "@/lib/supabase/server"
 import { StatsFactionTable } from "@/components/stats-faction-table"
 import { StatsFilters } from "@/components/stats-filters"
 import { Trophy, Target, MapPin, Map } from "lucide-react"
-import { isInSeason, parseSeasonFilter } from "@/lib/seasons"
+import { isGameInSeason, parseSeasonFilter } from "@/lib/seasons"
 
 export default async function StatsPage({
   searchParams,
@@ -48,6 +48,7 @@ export default async function StatsPage({
           player2_tacop_id,
           country_id,
           created_at,
+          season,
           map_layout
         `)
         .range(page * pageSize, (page + 1) * pageSize - 1)
@@ -83,8 +84,9 @@ export default async function StatsPage({
     supabase.from("rules_updates").select("id, name, release_date").order("release_date", { ascending: true }),
   ])
 
+
   const filteredGames = games?.filter((game: any) => {
-    if (!isInSeason(game.created_at, season)) return false
+    if (!isGameInSeason(game, season)) return false
 
     // Date filter
     if (startDate && new Date(game.created_at) < new Date(startDate)) return false

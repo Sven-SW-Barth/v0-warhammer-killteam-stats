@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react"
 import { SeasonSelect } from "@/components/season-select"
-import { DEFAULT_SEASON, isInSeason, type SeasonFilter } from "@/lib/seasons"
+import { DEFAULT_SEASON, isGameInSeason, type SeasonFilter } from "@/lib/seasons"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { format } from "date-fns"
@@ -160,7 +160,7 @@ export function PlayerDetailsModal({ playerId, playerName, open, onOpenChange }:
     opponentIds: string[],
     seasonFilter: SeasonFilter,
   ) {
-    let filteredGames = games.filter((game) => isInSeason(game.created_at, seasonFilter))
+    let filteredGames = games.filter((game) => isGameInSeason(game, seasonFilter))
 
     // Filter by selected opponents (players)
     filteredGames = filteredGames.filter((game) => {

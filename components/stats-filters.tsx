@@ -39,8 +39,6 @@ type RulesUpdate = {
   release_date: string
 }
 
-const slateDate = (slate: RulesUpdate) => new Date(getSlateEffectiveDate(slate.release_date))
-
 function SlateLabel({ slate }: { slate: RulesUpdate }) {
   return (
   <span>
@@ -65,7 +63,13 @@ type StatsFiltersProps = {
   }
 }
 
-export function StatsFilters({ killzones = [], countries = [], rulesUpdates = [], initialFilters = {} }: StatsFiltersProps) {
+export function StatsFilters({
+  killzones = [],
+  countries = [],
+  rulesUpdates = [],
+  initialFilters = {},
+}: StatsFiltersProps) {
+  const slateDate = (slate: RulesUpdate) => new Date(getSlateEffectiveDate(slate.release_date))
   const router = useRouter()
   const pathname = usePathname()
   const [isPending, startTransition] = useTransition()

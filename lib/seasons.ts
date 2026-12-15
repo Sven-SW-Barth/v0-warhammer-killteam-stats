@@ -17,7 +17,7 @@ const ARMAGEDDON_START = "2026-12-14T00:00:00+01:00"
 
 /** Slates that take effect before their official release_date: official date -> effective date. */
 const PRE_RELEASE_SLATES: Record<string, string> = {
-  "2026-12-19": "2026-12-14",
+  "2026-12-19": "2026-12-06",
 }
 
 /** The date a balance slate actually takes effect for filtering (YYYY-MM-DD). */
@@ -58,6 +58,24 @@ export function getSeasonForDate(date: string | Date): SeasonId {
 
 export function isInSeason(date: string | Date, filter: SeasonFilter): boolean {
   return filter === "all" || getSeasonForDate(date) === filter
+}
+
+/** A game's season comes from its Approved Ops (stored `season`); older rows without one fall back to the date. */
+export function getGameSeason(game: { season?: string | null; created_at: string }): SeasonId {
+  return SEASONS.some((s) => s.id === game.season) ? (game.season as SeasonId) : getSeasonForDate(game.created_at)
+}
+
+export function isGameInSeason(game: { season?: string | null; created_at: string }, filter: SeasonFilter): boolean {
+  return filter === "all" || getGameSeason(game) === filter
+}
+
+/** Infers the season from the ops played: AO26 ops are Armageddon-only, AO25 ops are Tombworld/Volkus. */
+export function getSeasonFromOps(opSeasons: Array<string[] | null | undefined>, date: string | Date): SeasonId {
+  if (opSeasons.some((s) => s?.length === 1 && s[0] === "Armageddon")) return "Armageddon"
+  if (opSeasons.some((s) => s && s.length > 0 && !s.includes("Armageddon"))) {
+    return new Date(date).getTime() < new Date(TOMBWORLD_START).getTime() ? "Volkus" : "Tombworld"
+  }
+  return getSeasonForDate(date)
 }
 
 /** Balance slates have a date-only release_date (YYYY-MM-DD); midday UTC keeps it on the right side of a CET boundary. */
