@@ -1,7 +1,9 @@
-<svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <!-- Dark blue background -->
-  <rect width="32" height="32" rx="6" fill="#0A1628" />
-  
-  <!-- "KT" text in bold orange -->
-  <text x="16" y="22" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="#FF8C00" text-anchor="middle">KT</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <rect x="0.75" y="0.75" width="30.5" height="30.5" fill="#0b140d" stroke="#3f7a3a" stroke-width="1.5"/>
+  <g transform="translate(4 4)" fill="none" stroke="#a6f05e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m12.5 17-.5-1-.5 1h1z"/>
+    <path d="M15 22a1 1 0 0 0 1-1v-1a2 2 0 0 0 1.56-3.25 8 8 0 1 0-11.12 0A2 2 0 0 0 8 20v1a1 1 0 0 0 1 1z"/>
+    <circle cx="15" cy="12" r="1"/>
+    <circle cx="9" cy="12" r="1"/>
+  </g>
 </svg>
